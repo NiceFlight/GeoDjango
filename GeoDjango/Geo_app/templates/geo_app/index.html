@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="description"
+              content="Explore interactive geospatial maps powered by Leaflet.js with modular JavaScript architecture.">
+        <meta name="keywords"
+              content="leaflet.js, geospatial, modular JavaScript, AJAX, CSRF, MCP, Python, Django">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Submit Your Location</title>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+        <link rel="stylesheet" href="{% static 'css/geo_app.css' %}">
+    </head>
+    <body>
+        <div class="container">
+            <h1>Submit Your Location</h1>
+            <form action="" id="locationForm">
+                <label for="latitude">Latitude:</label>
+                <input type="text" id="latitude" name="latitude" readonly>
+                <label for="logitude">Longitude:</label>
+                <input type="text" id="longitude" name="longitude" readonly>
+                <button type="submit">Submit Location</button>
+            </form>
+            <br>
+            <div id="map"></div>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search for a location">
+                <button id="searchButton">Search</button>
+            </div>
+        </div>
+        <!-- Include Leaflet JavaScript -->
+        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+          <script src="{% static 'js/geo_app.js' %}"></script>
+        <script>
+            {% comment %} var map = L.map("map").setView([51.505, -0.09], 13); // Default to London coordinates
+
+            // Initialize tile layer
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribute: "&copy; OpenStreetMap contributors"
+            }).addTo(map);
+
+            // Add a marker to the map(default to London coordinates)
+            var marker = L.marker([51.505, -0.09], {
+                draggable: true
+            }).addTo(map);
+
+            // Funciton to update latitude and longitude input based on marker position
+            function updateMarker(lat, lng) {
+                marker.setLatLng([lat, lng]);
+                document.getElementById("latitude").value = lat.toFixed(6);
+                document.getElementById("longitude").value = lng.toFixed(6);
+            }
+
+            // Handle click event on the map
+            map.on("click", function(e) {
+                updateMarker(e.latlng.lat, e.latlng.lng);
+            });
+
+            // Handle form submission
+            document.getElementById("locationForm").addEventListener("submit", function(e) {
+                e.preventDefault();
+                var latitude = document.getElementById("latitude").value;
+                var longitude = document.getElementById("longitude").value;
+                var formData = new FormData();
+                formData.append("latitude", latitude);
+                formData.append("longitude", longitude);
+                fetch("/submit_location/", {
+                    method: "POST",
+                    body: formData
+                }).then(function(response) {
+                    alert("Location submitted successfully!");
+                }).catch(function(error) {
+                    console.error("Error submitted location:", error);
+                });
+            });
+
+            // Funciton to perform seatch using OpenStreetMap Nominatim API
+            function performSearch(query) {
+                fetch("https://nominatim.openstreetmap.org/search?format=json&q=" + query).then(function(response) {
+                    return response.json();
+                }).then(function(data) {
+                    console.log(data)
+                    if (data && data.length > 0) {
+                        var result = data[0];
+                        var lat = parseFloat(result.lat);
+                        var lng = parseFloat(result.lon);
+
+                        // Set map view to the searched location
+                        map.setView([lat, lng], 13);
+                        updateMarker(lat, lng); // update marker position
+                    } else {
+                        console.error("Loction not found");
+                    }
+                }).catch(function(error) {
+                    console.error("Error search location:", error);
+                });
+            }
+
+            // Hook up the search button clcick event
+            document.getElementById("searchButton").addEventListener("click", function() {
+                var query = document.getElementById("searchInput").value;
+                performSearch(query);
+            });
+
+            // Attempt to get user's current location using geolocation API
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    var userLatLng = [position.coords.latitude, position.coords.longitude];
+
+                    // Set map view to user's current location
+                    map.setView(userLatLng, 13);
+                    updateMarker(userLatLng[0], userLatLng[1]);
+                }, function(error) {
+                    console.error("Error getting user locaiton: ", error);
+                });
+            } else {
+                console.error("Geolocation is not supported by this bowser!");
+            } {% endcomment %}
+        </script>
+    </body>
+</html>
