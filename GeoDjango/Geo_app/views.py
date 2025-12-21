@@ -9,7 +9,6 @@ def index(request):
     return render(request, "geo_app/index.html")
 
 
-@csrf_exempt
 def submit_location(request):
     if request.method == "POST":
         latitude = request.POST.get("latitude")

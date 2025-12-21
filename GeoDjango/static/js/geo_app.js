@@ -2,7 +2,7 @@ var map = L.map("map").setView([51.505, -0.09], 13); // Default to London coordi
 
 // Initialize tile layer
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribute: "&copy; OpenStreetMap contributors",
+  attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
 
 // Add a marker to the map(default to London coordinates)
@@ -10,7 +10,7 @@ var marker = L.marker([51.505, -0.09], {
   draggable: true,
 }).addTo(map);
 
-// Funciton to update latitude and longitude input based on marker position
+// Function to update latitude and longitude input based on marker position
 function updateMarker(lat, lng) {
   marker.setLatLng([lat, lng]);
   document.getElementById("latitude").value = lat.toFixed(6);
@@ -21,6 +21,9 @@ function updateMarker(lat, lng) {
 map.on("click", function (e) {
   updateMarker(e.latlng.lat, e.latlng.lng);
 });
+
+// 從隱藏欄位讀取 CSRF Token
+var csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
 // Handle form submission
 document.getElementById("locationForm").addEventListener("submit", function (e) {
@@ -33,16 +36,21 @@ document.getElementById("locationForm").addEventListener("submit", function (e) 
   fetch("/submit_location/", {
     method: "POST",
     body: formData,
+    // headers: { "X-CSRFTOKEN": csrfToken }
   })
     .then(function (response) {
-      alert("Location submitted successfully!");
+      if (!response.ok) {
+        alert(response.status + "!! Location submitted FAILED!");
+      } else {
+        alert("Location submitted successfully!");
+      }
     })
     .catch(function (error) {
       console.error("Error submitted location:", error);
     });
 });
 
-// Funciton to perform seatch using OpenStreetMap Nominatim API
+// Function to perform seatch using OpenStreetMap Nominatim API
 function performSearch(query) {
   fetch("https://nominatim.openstreetmap.org/search?format=json&q=" + query)
     .then(function (response) {
@@ -59,7 +67,7 @@ function performSearch(query) {
         map.setView([lat, lng], 13);
         updateMarker(lat, lng); // update marker position
       } else {
-        console.error("Loction not found");
+        console.error("Location not found");
       }
     })
     .catch(function (error) {
